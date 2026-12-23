@@ -2,6 +2,8 @@
 
 AI-first expense auditing for small teams. Every claim gets an instant, final decision with no manager approval step.
 
+Built by **Divyanshu Mishra** ([@dmuser10](https://github.com/dmuser10)). Live demo: **https://ghostaudit-au.vercel.app/**
+
 ## Run it
 
 Requires Node.js 18.18+ (20+ recommended).
