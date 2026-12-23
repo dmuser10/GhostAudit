@@ -600,12 +600,14 @@ test('the owner deletes someone: gone from every workspace and sign-in, history 
   assert.equal((await post('/api/auth/login', { email: 'sam@ghostaudit.demo', password: 'sam-back-456' })).status, 200);
 });
 
-test('only the owner can cancel the subscription; it ends on 5 November 2026 and can be resumed', async () => {
+test('only the owner can cancel the subscription; it ends on the last day of this month and can be resumed', async () => {
+  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date()).split('-').map(Number);
+  const monthEnd = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
   const s = (await call('GET', '/api/session?userId=user_finance')).body;
-  assert.deepEqual(s.company.subscription, { status: 'active', ends_on_if_cancelled: '2026-11-05' });
+  assert.deepEqual(s.company.subscription, { status: 'active', ends_on_if_cancelled: monthEnd });
   assert.equal((await call('POST', '/api/company/subscription/cancel', { userId: KF })).status, 403);
   const cancelled = await call('POST', '/api/company/subscription/cancel', { userId: 'user_finance' });
-  assert.deepEqual(cancelled.body.company.subscription, { status: 'cancelled', ends_on: '2026-11-05' });
+  assert.deepEqual(cancelled.body.company.subscription, { status: 'cancelled', ends_on: monthEnd });
   // Everyone in the company still works until then.
   assert.equal((await claim('user_alex', `Still Open Cafe\nDate: ${daysAgo(1)}\nLunch\nTotal: $12.00`)).status, 201);
   const resumed = await call('POST', '/api/company/subscription/resume', { userId: 'user_finance' });

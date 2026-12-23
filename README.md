@@ -50,7 +50,7 @@ npm test
 
 **Owner only:**
 - **Delete a person** (Team panel, bin icon). They're removed from every workspace, signed out, and can't sign in. Their row is kept (`Users.deleted_at`), so past claims and the audit log still show their name. Adding the same email again brings the account back with a new starting password.
-- **Cancel subscription** (top right). After confirming, the subscription is marked to end on **5 November 2026**, a placeholder date until billing exists, and it can be resumed. Cancelling only records the request; nothing is switched off on that date yet.
+- **Cancel subscription** (top right). After confirming, the subscription is marked to end on the **last day of the current month** (Sydney time), a placeholder until billing exists, and it can be resumed. Cancelling only records the request; nothing is switched off on that date yet.
 
 **Staying signed in:** an HttpOnly, SameSite=Lax cookie (Secure over HTTPS) holds a random token. The `Sessions` table stores only its SHA-256, and sessions last 30 days, extended while in use. The chosen workspace is saved in the session. Passwords are hashed with scrypt (Node's built-in crypto, no extra packages). Ten failed sign-ins per email and IP in 15 minutes triggers a 15-minute lockout. Changing or resetting a password signs that person out elsewhere.
 

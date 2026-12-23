@@ -203,8 +203,9 @@ const sessionInfo = (u) => ({
   company: {
     id: u.company_id, name: u.company_name,
     subscription: u.subscription_cancelled_at
-      ? { status: 'cancelled', ends_on: u.subscription_ends_on }
-      : { status: 'active', ends_on_if_cancelled: SUBSCRIPTION_END }
+      // A stored end date that has passed (nothing is switched off yet) rolls on to this month's end.
+      ? { status: 'cancelled', ends_on: u.subscription_ends_on >= sydneyToday() ? u.subscription_ends_on : subscriptionEnd() }
+      : { status: 'active', ends_on_if_cancelled: subscriptionEnd() }
   },
   workspaces: u.workspaces, active_org_id: u.org_id, role: u.role
 });
@@ -416,15 +417,21 @@ app.post('/api/demo/reset-claims', h(async (req, res) => {
   res.json(counts);
 }));
 
-// Placeholder end date until billing exists: cancelling only records the request.
-const SUBSCRIPTION_END = '2026-11-05';
+// Placeholder until billing exists: the subscription runs month to month, so cancelling
+// ends it on the last day of the current month (Sydney time). Cancelling only records
+// the request; nothing is switched off on that date yet.
+const sydneyToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date());
+function subscriptionEnd() {
+  const [y, m] = sydneyToday().split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); // day 0 of next month = last day of this one
+}
 
 app.post('/api/company/subscription/:action', h(async (req, res) => {
   const user = await currentUser(req);
   if (!user) return res.status(401).json({ error: 'Please sign in.' });
   if (!user.is_owner) return res.status(403).json({ error: 'Only the company owner can manage the subscription.' });
   if (req.params.action === 'cancel') {
-    await db.run('UPDATE Companies SET subscription_cancelled_at=COALESCE(subscription_cancelled_at, now()), subscription_ends_on=? WHERE id=?', [SUBSCRIPTION_END, user.company_id]);
+    await db.run('UPDATE Companies SET subscription_cancelled_at=COALESCE(subscription_cancelled_at, now()), subscription_ends_on=? WHERE id=?', [subscriptionEnd(), user.company_id]);
   } else if (req.params.action === 'resume') {
     await db.run('UPDATE Companies SET subscription_cancelled_at=NULL, subscription_ends_on=NULL WHERE id=?', [user.company_id]);
   } else {
