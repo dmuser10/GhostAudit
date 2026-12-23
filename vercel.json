@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
+  "crons": [{ "path": "/api/keepalive", "schedule": "0 20 * * *" }],
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
