@@ -30,8 +30,6 @@ The app is hosted on Vercel. `vercel.json` builds the React app with Vite (`npm 
 
 Keep in mind the Hobby plan's limit of 100 deployments a day, so push finished changes, not every edit. This repo's Claude Code hooks commit locally after each edit and push once at the end of each turn. Request bodies on Vercel are capped at about 4.5 MB, which is why the browser shrinks photos before upload.
 
-`render.yaml` is kept as an alternative: a Render Blueprint that runs the same app as one long-running Express server (**New → Blueprint** in Render, then paste `DATABASE_URL`).
-
 Run the test suite (26 end-to-end tests against the real API, no API key needed). Each run creates a throwaway `ghostaudit_test_*` schema in the `DATABASE_URL` database and drops it afterwards:
 
 ```bash
