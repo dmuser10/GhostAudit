@@ -30,6 +30,8 @@ The app is hosted on Vercel. `vercel.json` builds the React app with Vite (`npm 
 
 Keep in mind the Hobby plan's limit of 100 deployments a day, so push finished changes, not every edit. This repo's Claude Code hooks commit locally after each edit and push once at the end of each turn. Request bodies on Vercel are capped at about 4.5 MB, which is why the browser shrinks photos before upload.
 
+Supabase's free plan pauses a project after about 7 days without database activity. To prevent that, `vercel.json` has a daily Vercel cron (20:00 UTC, about 7 am in Sydney) that calls `/api/keepalive`, which runs one small query. You can see its runs under **Settings → Cron Jobs** in Vercel, or open `/api/keepalive` yourself to check the database is reachable.
+
 Run the test suite (26 end-to-end tests against the real API, no API key needed). Each run creates a throwaway `ghostaudit_test_*` schema in the `DATABASE_URL` database and drops it afterwards:
 
 ```bash
