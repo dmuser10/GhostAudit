@@ -28,7 +28,7 @@ Live: **https://ghostaudit-au.vercel.app/**
 
 The app is hosted on Vercel. `vercel.json` builds the React app with Vite (`npm run build` → `dist/`) and routes every `/api/*` request to one serverless function, `api/index.js`, which runs the Express API (up to 60 s per request, with the Tesseract OCR and PDF files bundled in). To set it up: import this repo in Vercel, add `DATABASE_URL` under **Settings → Environment Variables** (optionally `ANTHROPIC_API_KEY` for Claude extraction), and deploy. Every push to `main` redeploys.
 
-Keep in mind the Hobby plan's limit of 100 deployments a day, so push finished changes, not every edit. This repo's Claude Code hooks commit locally after each edit and push once at the end of each turn. Request bodies on Vercel are capped at about 4.5 MB, which is why the browser shrinks photos before upload.
+Request bodies on Vercel are capped at about 4.5 MB, which is why the browser shrinks photos before upload.
 
 Supabase's free plan pauses a project after about 7 days without database activity. To prevent that, `vercel.json` has a daily Vercel cron (20:00 UTC, about 7 am in Sydney) that calls `/api/keepalive`, which runs one small query. You can see its runs under **Settings → Cron Jobs** in Vercel, or open `/api/keepalive` yourself to check the database is reachable.
 
@@ -57,7 +57,7 @@ Demo data (password `demo1234` for all; the sign-in page has one-click buttons):
 | Company | Workspace | People | Policy |
 |---|---|---|---|
 | Demo Company | Ghost Labs | Alex Morgan, Jamie Chen (employees), **Taylor Finance (owner)** | Starter policy (2.1–4.1 below) |
-| Demo Company | Koala Labs | Priya Nair, Ben Carter (employees), Morgan Lee (finance) | The 6 rules from `koala-labs-standard-policy.pdf` |
+| Demo Company | Koala Labs | Priya Nair, Ben Carter (employees), Morgan Lee (finance) | The 6 rules from `ghostaudit-demo-receipts/11_koala_labs_policy.pdf` |
 
 Databases from before sign-in existed are migrated on start: Ghost Labs and Koala Labs move into Demo Company, every other workspace becomes its own company (its first finance user is the owner), everyone gets a membership for their workspace, and accounts without a password get `demo1234`. Change those passwords.
 
