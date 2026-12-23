@@ -178,6 +178,13 @@ app.get('/api/health', (_req, res) => res.json({
   model: claudeEnabled() ? (process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5') : null
 }));
 
+// Supabase's free plan pauses a project after about 7 days without database activity.
+// A Vercel cron (vercel.json) calls this daily: one small real query keeps it awake.
+app.get('/api/keepalive', h(async (_req, res) => {
+  const r = await db.get('SELECT COUNT(*) AS n FROM FxRates');
+  res.set('Cache-Control', 'no-store').json({ ok: true, fx_rates: Number(r.n), at: new Date().toISOString() });
+}));
+
 // Receipt files: only for signed-in people who can open the receipt's workspace.
 app.get('/api/receipts/:id', h(async (req, res) => {
   const user = await currentUser(req);
